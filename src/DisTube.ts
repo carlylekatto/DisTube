@@ -367,7 +367,10 @@ export class DisTube extends TypedEmitter<TypedDisTubeEvents> {
       }
       throw e;
     } finally {
-      if (!queue.songs.length && !queue._taskQueue.hasPlayTask) queue.remove();
+      // A failed play must not leave an empty queue behind. Only another
+      // play task queued behind this one can still add a song, so this
+      // task's own play task must not count (`hasPlayTask` would).
+      if (!queue.songs.length && !queue._taskQueue.hasPendingPlayTask) queue.remove();
       queue._taskQueue.resolve();
     }
   }

@@ -54,4 +54,17 @@ export class TaskQueue {
   get hasPlayTask(): boolean {
     return this.#tasks.some(t => t.isPlay);
   }
+
+  /**
+   * Whether a play task is queued behind the currently running task.
+   *
+   * The running task is the head of the queue, so it is excluded: a task
+   * checking this from inside its own execution must not count itself.
+   * `DisTube#play` uses it in its `finally` to decide whether an emptied
+   * queue can be removed — `hasPlayTask` would always see the play task
+   * that `play` itself queued and never remove the queue.
+   */
+  get hasPendingPlayTask(): boolean {
+    return this.#tasks.slice(1).some(t => t.isPlay);
+  }
 }

@@ -132,7 +132,12 @@ describe("P0-5: PlayOptions.message is used as the default text channel", () => 
     distube.queues.create = vi.fn().mockResolvedValue({
       id: "234567890123456789",
       songs: [],
-      _taskQueue: { queuing: vi.fn().mockResolvedValue(undefined), resolve: vi.fn(), hasPlayTask: false },
+      _taskQueue: {
+        queuing: vi.fn().mockResolvedValue(undefined),
+        resolve: vi.fn(),
+        hasPlayTask: false,
+        hasPendingPlayTask: false,
+      },
       addToQueue: vi.fn(),
       play: vi.fn(),
       remove: vi.fn(),
@@ -158,7 +163,12 @@ describe("P0-5: PlayOptions.message is used as the default text channel", () => 
     distube.queues.create = vi.fn().mockResolvedValue({
       id: "234567890123456789",
       songs: [],
-      _taskQueue: { queuing: vi.fn().mockResolvedValue(undefined), resolve: vi.fn(), hasPlayTask: false },
+      _taskQueue: {
+        queuing: vi.fn().mockResolvedValue(undefined),
+        resolve: vi.fn(),
+        hasPlayTask: false,
+        hasPendingPlayTask: false,
+      },
       addToQueue: vi.fn(),
       play: vi.fn(),
       remove: vi.fn(),

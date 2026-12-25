@@ -57,6 +57,7 @@ describe("DisTube", () => {
         queuing: vi.fn().mockResolvedValue(undefined),
         resolve: vi.fn(),
         hasPlayTask: false,
+        hasPendingPlayTask: false,
       },
       addToQueue: vi.fn(),
       play: vi.fn().mockResolvedValue(undefined),
@@ -434,6 +435,58 @@ describe("DisTube", () => {
 
         expect(insertPosition).toBe(0);
         expect(queue.skip).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("failed play cleanup", () => {
+      it("removes the queue when resolving fails and no other play is pending", async () => {
+        const client = createMockClient();
+        const distube = new DisTube(client, { plugins: [] });
+        const voiceChannel = createMockVoiceChannel();
+        const queue = createMockQueue({ songs: [] });
+
+        distube.handler.resolve = vi.fn().mockRejectedValue(new Error("cannot resolve"));
+        distube.queues.get = vi.fn().mockReturnValue(queue);
+
+        await expect(distube.play(voiceChannel, "broken song")).rejects.toThrow("cannot resolve");
+
+        // The empty queue must not stay in the manager: it is the zombie
+        // queue later buttons crash on. The play task this call queued must
+        // not count as a pending play task against itself.
+        expect(queue.remove).toHaveBeenCalledTimes(1);
+      });
+
+      it("keeps the queue when another play task is queued behind this one", async () => {
+        const client = createMockClient();
+        const distube = new DisTube(client, { plugins: [] });
+        const voiceChannel = createMockVoiceChannel();
+        const queue = createMockQueue({ songs: [] });
+        queue._taskQueue.hasPendingPlayTask = true;
+
+        distube.handler.resolve = vi.fn().mockRejectedValue(new Error("cannot resolve"));
+        distube.queues.get = vi.fn().mockReturnValue(queue);
+
+        await expect(distube.play(voiceChannel, "broken song")).rejects.toThrow("cannot resolve");
+
+        expect(queue.remove).not.toHaveBeenCalled();
+      });
+
+      it("does not remove a queue that received the song", async () => {
+        const client = createMockClient();
+        const distube = new DisTube(client, { plugins: [] });
+        const voiceChannel = createMockVoiceChannel();
+        const queue = createMockQueue({ songs: [] });
+        const song = createMockSong();
+
+        distube.handler.resolve = vi.fn().mockResolvedValue(song);
+        distube.queues.get = vi.fn().mockReturnValue(queue);
+        queue.addToQueue.mockImplementation(() => {
+          queue.songs.push(song);
+        });
+
+        await distube.play(voiceChannel, "good song");
+
+        expect(queue.remove).not.toHaveBeenCalled();
       });
     });
   });

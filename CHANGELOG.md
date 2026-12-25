@@ -5,6 +5,16 @@ All the notable changes of DisTube are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [6.2.12]
+
+### Fixed
+
+- A failed `play()` no longer leaves an empty queue behind: the cleanup in `play()` checked
+  `hasPlayTask`, which always saw the play task the call itself had queued, so `queue.remove()`
+  never ran. The emptied queue stayed in the manager and a later queue viewer rendered a missing
+  current song. `TaskQueue` now exposes `hasPendingPlayTask` (an `isPlay` task queued behind the
+  running one) and `play()` uses it for the cleanup.
+
 ## [6.2.11]
 
 ### Fixed
